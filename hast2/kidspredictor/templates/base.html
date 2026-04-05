@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next Word Predictor 🌟</title>
+    <!-- Playful Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #A0E7E5; /* Light cyan */
+            --card-color: #FFFFFF;
+            --primary: #FFB7B2; /* Pastel red */
+            --secondary: #E2F0CB; /* Pastel green */
+            --text-color: #3B3B3B;
+            --button-shadow: #888888;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            background-color: var(--primary);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            margin: 0;
+            color: #fff;
+            text-shadow: 2px 2px 0px #FF948F, 4px 4px 0px rgba(0,0,0,0.15);
+            font-size: 2.5rem;
+        }
+
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background-color: var(--card-color);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            text-align: center;
+            position: relative;
+        }
+
+        .emoji-deco {
+            font-size: 3rem;
+            position: absolute;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        .emoji-1 { top: -20px; left: -20px; }
+        .emoji-2 { bottom: -20px; right: -20px; animation-delay: 1s; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(5px); }
+            50% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+            100% { transform: translateX(0); }
+        }
+
+        .shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        .input-group {
+            margin: 30px 0;
+            position: relative;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 20px;
+            font-size: 1.5rem;
+            border: 4px solid var(--primary);
+            border-radius: 50px;
+            outline: none;
+            font-family: inherit;
+            color: var(--text-color);
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #FF948F;
+            box-shadow: 0 0 15px rgba(255, 183, 178, 0.5);
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            min-height: 80px;
+        }
+
+        .suggestion-btn {
+            background-color: var(--secondary);
+            border: none;
+            border-radius: 25px;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            font-family: 'Fredoka One', cursive;
+            color: #5A7135;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #bdd994, 0 10px 10px rgba(0,0,0,0.1);
+            transition: all 0.1s;
+            animation: popIn 0.3s forwards;
+            position: relative;
+            top: 0;
+        }
+
+        .suggestion-btn:active {
+            top: 6px;
+            box-shadow: 0 0 0 #bdd994, 0 4px 4px rgba(0,0,0,0.1);
+        }
+
+        .suggestion-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .control-btn {
+            background-color: #FFDEE9;
+            border: 3px solid #FFCDE0;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            font-size: 2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 0 #FFB7B2;
+            transition: all 0.1s;
+        }
+
+        .control-btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        .score-board {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.5rem;
+            background: #FFD700;
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 0 #DAA520;
+            color: #8B6508;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Success Animation */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Next Word Predictor! 🚀</h1>
+    </header>
+    
+    <div class="score-board">
+        ⭐ <span id="score">0</span>
+    </div>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        // Confetti logic snippet to use globally
+        function createConfetti() {
+            const container = document.createElement('div');
+            container.classList.add('confetti-container');
+            document.body.appendChild(container);
+            
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4CAF50', '#8BC34A', '#CDDC39', '#FFEB3B', '#FFC107', '#FF9800', '#FF5722'];
+            
+            for(let i=0; i<30; i++) {
+                const conf = document.createElement('div');
+                conf.style.position = 'absolute';
+                conf.style.width = '10px';
+                conf.style.height = '10px';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.top = '-10px';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.opacity = Math.random();
+                conf.style.transform = `rotate(${Math.random() * 360}deg)`;
+                
+                const animDuration = Math.random() * 2 + 1;
+                conf.style.transition = `all ${animDuration}s cubic-bezier(0.25, 0.46, 0.45, 0.94)`;
+                
+                container.appendChild(conf);
+                
+                setTimeout(() => {
+                    conf.style.top = '100vh';
+                    conf.style.transform = `rotate(${Math.random() * 360}deg) translateY(500px)`;
+                }, 50);
+            }
+            
+            setTimeout(() => { container.remove(); }, 3000);
+        }
+        
+        function playSound(type) {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            
+            if (type === 'success') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.5, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.5);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.05);
+                gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.1);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="emoji-deco emoji-1">🎈</div>
+    <div class="emoji-deco emoji-2">🧸</div>
+    
+    <h2>Write a story!</h2>
+    <p>Type a word, and guess the next one!</p>
+    
+    <div class="input-group">
+        <input type="text" id="sentence-input" placeholder="Start typing here..." autocomplete="off">
+    </div>
+    
+    <div class="suggestions" id="suggestions-box">
+        <!-- Buttons will be injected here -->
+    </div>
+    
+    <div class="controls">
+        <button class="control-btn" id="play-btn" title="Read Aloud">🔊</button>
+        <button class="control-btn" id="clear-btn" title="Clear">🧹</button>
+    </div>
+    
+</div>
+
+<script>
+    const inputField = document.getElementById('sentence-input');
+    const suggestionsBox = document.getElementById('suggestions-box');
+    const playBtn = document.getElementById('play-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const scoreElement = document.getElementById('score');
+    
+    let score = localStorage.getItem('kidScore') ? parseInt(localStorage.getItem('kidScore')) : 0;
+    scoreElement.innerText = score;
+
+    let debounceTimer;
+
+    inputField.addEventListener('input', function() {
+        clearTimeout(debounceTimer);
+        const text = inputField.value.trim();
+        
+        if (text === '') {
+            suggestionsBox.innerHTML = '';
+            return;
+        }
+        
+        debounceTimer = setTimeout(() => {
+            fetchPredictions(text);
+        }, 300); // 300ms delay to avoid spamming the backend
+    });
+
+    function fetchPredictions(text) {
+        fetch('/api/predict/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({text: text})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.predictions) {
+                renderSuggestions(data.predictions);
+            }
+        });
+    }
+
+    function renderSuggestions(words) {
+        suggestionsBox.innerHTML = '';
+        words.forEach(word => {
+            const btn = document.createElement('button');
+            btn.className = 'suggestion-btn';
+            btn.innerText = word;
+            btn.onclick = () => selectWord(word);
+            suggestionsBox.appendChild(btn);
+        });
+    }
+
+    function selectWord(word) {
+        const currentText = inputField.value.trim();
+        if (currentText) {
+            inputField.value = currentText + ' ' + word + ' ';
+        } else {
+            inputField.value = word + ' ';
+        }
+        
+        // Add visual and sound effects
+        playSound('success');
+        createConfetti();
+        updateScore(10);
+        
+        inputField.focus();
+        fetchPredictions(inputField.value.trim()); // fetch new ones
+    }
+
+    function updateScore(points) {
+        score += points;
+        scoreElement.innerText = score;
+        localStorage.setItem('kidScore', score);
+        
+        // visual bump
+        scoreElement.parentElement.classList.add('shake');
+        setTimeout(() => scoreElement.parentElement.classList.remove('shake'), 300);
+    }
+
+    playBtn.addEventListener('click', () => {
+        const textToRead = inputField.value.trim();
+        if (textToRead !== '') {
+            const utterance = new SpeechSynthesisUtterance(textToRead);
+            utterance.rate = 0.8; // Slower for kids
+            utterance.pitch = 1.2; // Slightly higher pitch
+            window.speechSynthesis.speak(utterance);
+        }
+    });
+
+    clearBtn.addEventListener('click', () => {
+        inputField.value = '';
+        suggestionsBox.innerHTML = '';
+        playSound('pop');
+    });
+    
+    // Initial fetch to populate base starter words
+    fetchPredictions('');
+
+</script>
+{% endblock %}
